@@ -1,0 +1,32 @@
+//@version=6
+// Synthetic language check only. No market signals or orders.
+indicator("Research SFP Scope Check", overlay=false)
+
+type piv
+    float price
+
+// Copied verbatim from the unchanged LuxAlgo SFP source.
+method n(float piv) => bool out = not na(piv)
+
+float missing = na
+float present = 100.0
+bool methodMissing = missing.n()
+bool methodPresent = present.n()
+int branchMissing = 0
+if missing.n()
+    branchMissing := 1
+int passed = (not methodMissing ? 1 : 0) + (methodPresent ? 1 : 0) + (branchMissing == 0 ? 1 : 0)
+
+var table result = table.new(position.top_right, 2, 5)
+if barstate.islast
+    table.cell(result, 0, 0, "Synthetic scope check")
+    table.cell(result, 1, 0, str.tostring(passed) + "/3")
+    table.cell(result, 0, 1, "Missing value")
+    table.cell(result, 1, 1, methodMissing ? "FAIL" : "PASS")
+    table.cell(result, 0, 2, "Present value")
+    table.cell(result, 1, 2, methodPresent ? "PASS" : "FAIL")
+    table.cell(result, 0, 3, "Missing-value branch")
+    table.cell(result, 1, 3, branchMissing == 0 ? "PASS" : "FAIL")
+    table.cell(result, 0, 4, "Not a profit test")
+
+plot(passed, "Scope cases passed")

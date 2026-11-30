@@ -12,6 +12,7 @@ $ErrorActionPreference = 'Stop'
 $src = (Resolve-Path (Join-Path $PSScriptRoot '..\mql5')).Path
 $mql = Join-Path $DataDir 'MQL5'
 if (-not (Test-Path $mql)) { throw "Không thấy thư mục dữ liệu MT5: $mql" }
+$mql = (Resolve-Path -LiteralPath $mql).Path
 
 # MetaEditor mở file UTF-8 không BOM theo bảng mã ANSI, làm hỏng chữ Việt; UTF-16 LE có BOM thì đọc đúng.
 $utf16 = New-Object System.Text.UnicodeEncoding($false, $true)
@@ -25,11 +26,33 @@ Get-ChildItem $src -Recurse -File -Include *.mq5, *.mqh | ForEach-Object {
 }
 Write-Host "Đã chép $copied file vào $mql"
 
+function Get-BuildInputs([string]$Path, [hashtable]$Hashes) {
+    $full = (Resolve-Path -LiteralPath $Path).Path
+    if (-not $full.StartsWith($mql + '\', [StringComparison]::OrdinalIgnoreCase)) { throw 'BUILD_INCLUDE_OUTSIDE_MQL5' }
+    if ($Hashes.ContainsKey($full)) { return }
+    $Hashes[$full] = (Get-FileHash -LiteralPath $full).Hash.ToLowerInvariant()
+    $text = [IO.File]::ReadAllText($full)
+    foreach ($include in [regex]::Matches($text, '(?m)^\s*#include\s*([<"])([^>"]+)[>"]')) {
+        $base = if ($include.Groups[1].Value -eq '<') { Join-Path $mql 'Include' } else { Split-Path $full }
+        Get-BuildInputs (Join-Path $base $include.Groups[2].Value) $Hashes
+    }
+}
+
 $failed = $false
 foreach ($t in $Target) {
     $file = Join-Path $mql $t
     if (-not (Test-Path $file)) { Write-Host "LỖI: không có $file"; $failed = $true; continue }
     $log = [System.IO.Path]::ChangeExtension($file, '.log')
+    $inputs = @{}
+    Get-BuildInputs $file $inputs
+    $originals = @{}
+    foreach ($built in $inputs.Keys) {
+        $original = Join-Path $src $built.Substring($mql.Length + 1)
+        if (Test-Path -LiteralPath $original) {
+            if ([IO.File]::ReadAllText($original) -cne [IO.File]::ReadAllText($built)) { throw 'COPIED_SOURCE_DIFFERS_FROM_REPOSITORY' }
+            $originals[$original] = (Get-FileHash -LiteralPath $original).Hash.ToLowerInvariant()
+        }
+    }
     Remove-Item $log -ErrorAction SilentlyContinue
     # MetaEditor luôn trả mã thoát 0, nên kết quả phải đọc từ file log.
     Start-Process -FilePath $MetaEditor -ArgumentList "/compile:`"$file`"", "/log:`"$log`"", "/inc:`"$mql`"" -Wait -NoNewWindow
@@ -38,6 +61,16 @@ foreach ($t in $Target) {
     $lines | Where-Object { $_ -match ': (error|warning) ' } | ForEach-Object { Write-Host $_ }
     $result = $lines | Where-Object { $_ -match '^Result: (\d+) errors?' } | Select-Object -Last 1
     Write-Host "$t -> $result"
-    if (-not $result -or [int]([regex]::Match($result, '\d+').Value) -gt 0) { $failed = $true }
+    if (-not $result -or [int]([regex]::Match($result, '\d+').Value) -gt 0) { $failed = $true; continue }
+    foreach ($path in $inputs.Keys) {
+        if ((Get-FileHash -LiteralPath $path).Hash.ToLowerInvariant() -ne $inputs[$path]) { throw 'BUILD_INPUT_CHANGED_DURING_COMPILATION' }
+    }
+    foreach ($path in $originals.Keys) {
+        if ((Get-FileHash -LiteralPath $path).Hash.ToLowerInvariant() -ne $originals[$path]) { throw 'SOURCE_CHANGED_DURING_COMPILATION' }
+    }
+    $binary = [IO.Path]::ChangeExtension($file, '.ex5')
+    [ordered]@{ version=1; target=$t; binary_sha256=(Get-FileHash -LiteralPath $binary).Hash.ToLowerInvariant();
+        log_sha256=(Get-FileHash -LiteralPath $log).Hash.ToLowerInvariant(); sources=$originals; compiled_inputs=$inputs } |
+        ConvertTo-Json -Depth 5 | Set-Content -LiteralPath ([IO.Path]::ChangeExtension($file, '.build.json')) -Encoding utf8
 }
 if ($failed) { exit 1 }

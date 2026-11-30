@@ -1,10 +1,19 @@
 # Quy tắc làm việc
 
+### Hướng chính hiện tại: Wave3
+
+Nguồn luật chính cho công việc mới là docs/WAVE3_MASTER_SPEC.md; trạng thái bàn giao ở docs/CODEX_HANDOFF.md; bài học bắt buộc ở docs/RESEARCH_LESSONS.md. Hướng R411 cũ đã dừng làm hướng chính vì sau audit causal chưa chứng minh được lợi thế. Không phục hồi luật R411 cũ nếu người dùng không yêu cầu rõ.
+
 Đọc file này trước khi sửa mã.
 
-Áp dụng thêm hướng dẫn ngắn ở `.agents/skills/karpathy-guidelines/SKILL.md` cho mọi thay đổi code.
-`docs/SPEC.md` là nguồn luật của EA; `docs/HANDOFF.md` ghi trạng thái và việc còn lại.
-SPEC chỉ mô tả bot mới; không mặc định mã đã đáp ứng. Mọi phần triển khai phải đối chiếu ca AC và có bằng chứng.
+Áp dụng thêm hướng dẫn ngắn ở .agents/skills/karpathy-guidelines/SKILL.md cho mọi thay đổi code.
+S1 demo hiện hành đã khóa H50 theo quyết định 05/10/2026, không tối ưu thêm.
+Với hệ ba chiến lược, đọc docs/BOTVANG_3_STRATEGY_MASTER_SPEC.md và
+docs/BOTVANG_3_STRATEGY_M0_GAP_REPORT.md. M1 đã kiểm; M2 đã có bộ S1 chỉ quan
+sát trong workspace riêng, đọc BOTVANG_3_STRATEGY_M2_S1_SHADOW_REPORT.md
+trước khi làm tiếp. WAVE3_MASTER_SPEC vẫn là luật của S1. S2/S3 chỉ quan
+sát, không được đưa luật nháp của chúng vào S1 hoặc tự bật gửi lệnh.
+Ba tài liệu Wave3 trên là nguồn hiện hành; các PDF trong docs/tài liệu trade/ là nguồn phương pháp tham khảo, không tự suy threshold từ ví dụ.
 Chủ bot đã chốt giữ MQL5. Đo tốc độ trước khi tối ưu; không tự chuyển sang Rust.
 Đọc hai file này trước khi sửa tín hiệu hoặc cách chấm kết quả. Các quy tắc chép từ TradingDataHub
 (Python, Telegram, VPS, `SYSTEM_SPEC.md`, `ROADMAP.md`) không áp dụng cho dự án MQL5 này.
@@ -63,6 +72,29 @@ chuyên ngành.
 - Dùng script trong `scripts/` cho biên dịch, máy thử và kiểm tra. Dự án không có công cụ VPS.
 - Git chỉ stage đường dẫn đã kiểm tra; không ghi lại lịch sử hoặc đẩy đè.
 - Script commit chỉ được stage file được truyền rõ; không dùng `git add -A`.
+
+## Báo Kết Quả Nghiên Cứu Qua Telegram
+
+- Theo yêu cầu ngày 09/10/2026, sau mỗi chỉ báo đã đo và kiểm xong, chuẩn bị
+  báo cáo ngắn qua công cụ ở mục Telegram trong `scripts/TOOLS.md`, rồi gửi
+  ngay nếu đã cấu hình đúng nơi nhận. Không đợi người dùng hỏi tiến độ.
+- Theo yêu cầu rút gọn mới nhất: Telegram dùng bảng có khung và icon,
+  tối đa 15 dòng mỗi mã, nhìn nhanh hiểu ngay. Chỉ giữ tên, mã, kỳ, vốn/lot
+  và các hàng: đánh giá ngắn từng khung, tỷ lệ thắng, tổng tháng,
+  bình quân ngày, sụt từ đỉnh. Nhãn khá/xấu phải dựa trên số đã kiểm,
+  không phải dự đoán hoặc tự thêm luật lọc; định nghĩa ở báo cáo102.
+  Cả kết quả âm cũng phải báo. Ghi ngắn tiền có gồm lệnh mở và bản thử
+  thêm dừng/chốt; cảnh báo mẫu ít/thiếu vốn. Không giải thích dài trong tin.
+  Số lệnh, tiền đã đóng/còn mở và đối chiếu chi tiết giữ trong hồ sơ đã kiểm.
+- Chỉ lấy số từ hồ sơ đã kiểm và còn đúng mã băm. Chưa đo được thì nói
+  chưa đo được, không tự tạo tỷ lệ thắng/lợi nhuận hoặc gọi là đã kiểm sàn.
+- Chưa có nơi nhận/mã bí mật thì báo thiếu, không tự chọn bot/nhóm khác.
+  Không đưa mã bí mật vào chat, source, lệnh hay nhật ký; dùng bộ nhập ẩn.
+  Gửi chưa được xác nhận thì không ghi đã gửi hoặc tự gửi lại gây trùng.
+- Bot/nơi nhận đã xác nhận và gửi thử thật ngày 09/10/2026. Lịch gửi dự
+  phòng đã tắt theo yêu cầu ngày 10/10/2026; không tự bật lại. Sau mỗi bản
+  đã đo/kiểm xong vẫn gửi trực tiếp, chỉ gửi báo cáo mới. Không đổi
+  luật giao dịch, S1/MSNR hoặc bật giao dịch vì việc gửi tin.
 
 ## Kiểm tra và triển khai
 

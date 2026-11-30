@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>BotVang · Xem lại lệnh</title>
+  <link rel="stylesheet" href="/style.css">
+  <script defer src="/vendor/charts.js"></script>
+  <script defer src="/vendor/icons.js"></script>
+  <script type="module" src="/app.mjs"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><span class="brand-icon"><i data-lucide="chart-candlestick"></i></span><strong>BotVang</strong><span class="divider"></span><span>Xem lại lệnh</span></div>
+    <div class="header-right"><span class="readonly"><i data-lucide="lock-keyhole"></i> Chỉ xem</span><button id="reload" class="icon" title="Đọc lại hồ sơ đã lưu" aria-label="Đọc lại hồ sơ đã lưu"><i data-lucide="refresh-cw"></i></button></div>
+  </header>
+  <section class="summary" aria-label="Tổng hợp hồ sơ đã lưu">
+    <div><span>Đã đóng</span><strong id="total">—</strong></div>
+    <div><span>Lãi / lỗ sau phí</span><strong id="net">—</strong></div>
+    <div><span>Thắng / thua</span><strong id="outcomes">—</strong></div>
+    <div><span>Còn mở lúc lưu</span><strong id="open-count">—</strong></div>
+    <div class="snapshot"><span>Dữ liệu đã lưu đến</span><strong id="snapshot">Đang đọc…</strong></div>
+  </section>
+  <div id="notice" class="notice" role="status" hidden></div>
+  <main class="workspace">
+    <aside class="trade-sidebar">
+      <div class="sidebar-head"><h1>Lịch sử lệnh</h1><label class="asset-label"><span>Mã</span><select id="asset" aria-label="Mã giao dịch"><option value="BTCUSD">BTCUSD</option><option value="XAUUSD">Vàng</option></select></label></div>
+      <div class="search"><i data-lucide="search"></i><input id="search" type="search" placeholder="Tìm phương pháp, mã lệnh" aria-label="Tìm lệnh"></div>
+      <div id="filters" class="segments" role="group" aria-label="Lọc kết quả"><button data-filter="all" aria-pressed="true">Tất cả</button><button data-filter="loss" aria-pressed="false">Thua</button><button data-filter="win" aria-pressed="false">Thắng</button><button data-filter="open" aria-pressed="false">Còn mở</button></div>
+      <div id="trade-list" class="trade-list" aria-label="Danh sách lệnh"><p class="empty">Đang đọc lịch sử…</p></div>
+      <div class="sidebar-foot"><i data-lucide="database"></i><span id="account-note">Hồ sơ demo đã kiểm</span></div>
+    </aside>
+    <section class="review">
+      <div id="blank" class="blank" hidden><i data-lucide="folder-open"></i><h2>Chưa có hồ sơ vàng</h2><p>Không có giá hoặc lệnh vàng trong bản lưu này.</p></div>
+      <div id="review-content">
+        <div class="trade-heading"><div><div class="trade-title"><span id="side" class="side">—</span><h2 id="method">Đang đọc lệnh…</h2></div><p id="identity" class="muted">—</p></div><div class="trade-pnl"><span id="pnl-caption">Lãi / lỗ tại thời điểm xem</span><strong id="pnl">—</strong><span id="position-state" class="state">—</span></div></div>
+        <div class="range-toolbar"><div id="view-modes" class="segments" role="group" aria-label="Khoảng biểu đồ"><button data-view="full" aria-pressed="true">Toàn biểu đồ</button><button data-view="trade" aria-pressed="false">Quanh lệnh</button></div><div class="date-range"><label>Từ<input id="date-from" type="date" aria-label="Từ ngày"></label><label>Đến<input id="date-to" type="date" aria-label="Đến ngày"></label><button id="apply-range" class="icon" title="Xem khoảng ngày" aria-label="Xem khoảng ngày"><i data-lucide="check"></i></button><button id="all-range" class="jump"><i data-lucide="expand"></i>Toàn bộ</button><button id="latest" class="jump"><i data-lucide="fast-forward"></i>Cuối dữ liệu</button></div></div>
+        <div id="coverage" class="coverage" role="status"></div>
+        <div class="chart-toolbar"><div class="toolbar-left"><strong id="chart-symbol">BTCUSD</strong><div id="timeframes" class="segments" role="group" aria-label="Khung nến"><button data-minutes="1" aria-pressed="false">1 phút</button><button data-minutes="5" aria-pressed="false">5 phút</button><button data-minutes="15" aria-pressed="false">15 phút</button><button data-minutes="60" aria-pressed="true">1 giờ</button><button data-minutes="240" aria-pressed="false">4 giờ</button><button data-minutes="1440" aria-pressed="false">1 ngày</button></div></div><div class="chart-tools"><label class="markers-toggle"><input id="all-markers" type="checkbox" checked>Tất cả lệnh</label><button id="zoom-out" class="icon" title="Thu nhỏ" aria-label="Thu nhỏ"><i data-lucide="zoom-out"></i></button><button id="zoom-in" class="icon" title="Phóng to" aria-label="Phóng to"><i data-lucide="zoom-in"></i></button><button id="fit" class="icon" title="Vừa biểu đồ" aria-label="Vừa biểu đồ"><i data-lucide="scan"></i></button></div></div>
+        <div class="quote-strip"><span><b>Mở</b> <span id="o">—</span></span><span><b>Cao</b> <span id="h">—</span></span><span><b>Thấp</b> <span id="l">—</span></span><span><b>Đóng</b> <span id="c">—</span></span><span id="candle-state" class="muted"></span></div>
+        <div class="chart-wrap"><div id="chart" aria-label="Biểu đồ nến và các mốc giá"></div><div id="chart-loading" class="chart-overlay" role="status">Đang tải đường giá…</div></div>
+        <div class="price-strip"><span class="price-item entry"><i></i>Vào <b id="entry-price">—</b></span><span class="price-item stop"><i></i>Dừng lỗ <b id="stop-price">—</b></span><span class="price-item target"><i></i>Chốt lời <b id="target-price">—</b></span><span class="muted" id="quote-info">—</span></div>
+        <div id="gap-note" class="gap-note" hidden role="status"></div>
+        <section class="playback" aria-label="Tua lại đường giá">
+          <div class="playback-top"><div class="play-buttons"><button id="restart" class="icon" title="Về đầu khoảng xem" aria-label="Về đầu khoảng xem"><i data-lucide="rotate-ccw"></i></button><button id="previous" class="icon" title="Lùi một nến" aria-label="Lùi một nến"><i data-lucide="step-back"></i></button><button id="play" class="icon primary" title="Phát" aria-label="Phát"><i data-lucide="play"></i></button><button id="next" class="icon" title="Tiến một nến" aria-label="Tiến một nến"><i data-lucide="step-forward"></i></button><button id="to-entry" class="jump"><i data-lucide="log-in"></i>Vào</button><button id="to-exit" class="jump"><i data-lucide="log-out"></i>Ra</button></div><div id="speeds" class="segments" role="group" aria-label="Tốc độ phát"><button data-speed="1" aria-pressed="true">x1</button><button data-speed="2" aria-pressed="false">x2</button><button data-speed="5" aria-pressed="false">x5</button><button data-speed="10" aria-pressed="false">x10</button></div></div>
+          <div class="scrubber"><input id="cursor" type="range" min="0" max="1" value="0" step="1" aria-label="Thời điểm đang xem"><output id="clock" for="cursor">—</output></div>
+          <div class="time-boundaries"><span id="from-time">—</span><span>Giờ Việt Nam · x1 = thời gian thực</span><span id="to-time">—</span></div>
+        </section>
+        <div class="details-grid">
+          <section class="events"><div class="section-heading"><h3>Diễn biến lệnh</h3><span id="events-count" class="muted"></span></div><ol id="event-list"></ol></section>
+          <section class="trade-details"><h3>Chi tiết tại thời điểm xem</h3><dl><div><dt>Giá bán / mua</dt><dd id="quote-pair">—</dd></div><div><dt>Khối lượng còn lại</dt><dd id="remaining">—</dd></div><div><dt>Đã ghi nhận sau phí</dt><dd id="realized">—</dd></div><div><dt>Đang chạy, trước phí đóng</dt><dd id="floating">—</dd></div><div><dt>Lý do đóng</dt><dd id="exit-reason">—</dd></div></dl><p id="candle-source" class="data-note">Nến đóng: MT5. Nến đang chạy: giá đã nhận.</p><p class="data-note">Tiền đang chạy được tính lại, không phải số dư hiện tại.</p></section>
+        </div>
+        <details class="raw-journal"><summary><i data-lucide="list-tree"></i>Nhật ký gốc của lệnh<span id="log-count"></span></summary><p class="data-note">Cột giờ là giờ báo giá ghi kèm nhật ký, có thể sớm hơn giờ khớp. Giờ khớp và đóng phía trên lấy từ giao dịch sàn.</p><div class="table-scroll"><table><thead><tr><th>Giờ giá ghi kèm</th><th>Sự kiện</th><th>Giá khớp ghi lại</th><th>Dừng lỗ</th><th>Chốt lời</th><th>Chi tiết gốc</th></tr></thead><tbody id="journal-body"></tbody></table></div></details>
+      </div>
+      <footer><span id="source-note">—</span><a href="https://www.tradingview.com/" target="_blank" rel="noreferrer">Biểu đồ bởi TradingView Lightweight Charts™</a></footer>
+    </section>
+  </main>
+</body>
+</html>
