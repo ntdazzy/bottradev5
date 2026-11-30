@@ -48,9 +48,30 @@ accounts*.dat
 /docs/research/*.html
 
 # Tệp hệ điều hành, thư mục tạm
+__pycache__/
+*.py[cod]
 .DS_Store
 Thumbs.db
 Desktop.ini
 *~
 /tmp/
 /temp/
+
+
+# Local generated caches and sensitive machine files (2026-11-30)
+**/__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.venv/
+node_modules/
+*.hcs
+!.env.sample
+# Local disposable output, keep research source visible outside /local/
+**/Tester/cache/
+**/Tester/logs/
+
+# External research library is local-only; do not redistribute bulk copies.
+/docs/pine/luxalgo-library-20261007/
